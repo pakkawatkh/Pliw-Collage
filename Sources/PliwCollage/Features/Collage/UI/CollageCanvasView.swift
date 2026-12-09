@@ -68,6 +68,7 @@ public struct CollageCanvasView: View {
 
 private struct SlotCellView: View {
     @ObservedObject var project: CollageProject
+    @ObservedObject private var l10n = L10n.shared
     let slotIndex: Int
     let slotSize: CGSize
     let cornerRadius: CGFloat
@@ -148,7 +149,7 @@ private struct SlotCellView: View {
                                     .background(.black.opacity(0.6), in: Circle())
                             }
                             .buttonStyle(.plain)
-                            .help(slot.isMuted ? "เปิดเสียง" : "ปิดเสียง")
+                            .help(slot.isMuted ? l10n.t("เปิดเสียง", "Unmute") : l10n.t("ปิดเสียง", "Mute"))
 
                             Button {
                                 project.openFilePicker(for: slotIndex)
@@ -160,7 +161,7 @@ private struct SlotCellView: View {
                                     .background(.black.opacity(0.6), in: Circle())
                             }
                             .buttonStyle(.plain)
-                            .help("เปลี่ยนคลิป")
+                            .help(l10n.t("เปลี่ยนคลิป", "Replace Clip"))
 
                             Button {
                                 project.clearSlot(slotIndex)
@@ -172,7 +173,7 @@ private struct SlotCellView: View {
                                     .background(.black.opacity(0.6), in: Circle())
                             }
                             .buttonStyle(.plain)
-                            .help("ลบคลิป")
+                            .help(l10n.t("ลบคลิป", "Remove Clip"))
                         }
                         .padding(8)
                         Spacer()
@@ -194,11 +195,11 @@ private struct SlotCellView: View {
                             Image(systemName: "plus.circle.fill")
                                 .font(.system(size: min(30, max(18, slotSize.width * 0.14))))
                                 .foregroundStyle(isTargeted ? Color.accentColor : Color.white.opacity(0.75))
-                            Text("ช่องที่ \(slotIndex + 1)")
+                            Text(l10n.t("ช่องที่ \(slotIndex + 1)", "Slot \(slotIndex + 1)"))
                                 .font(.caption.bold())
                                 .foregroundStyle(.white.opacity(0.9))
                             if slotSize.height > 90 {
-                                Text("ลากวิดีโอมาวาง หรือคลิกเลือก")
+                                Text(l10n.t("ลากวิดีโอมาวาง หรือคลิกเลือก", "Drop video here or click to choose"))
                                     .font(.caption2)
                                     .foregroundStyle(.white.opacity(0.6))
                                     .multilineTextAlignment(.center)

@@ -55,7 +55,7 @@ public final class PliwCollageUpdateManager: ObservableObject {
         guard !isChecking, !isUpdating else { return }
         isChecking = true
         if manual {
-            setStatus("กำลังตรวจสอบอัปเดต...", autoHideAfter: nil)
+            setStatus(L10n.t("กำลังตรวจสอบอัปเดต...", "Checking for updates..."), autoHideAfter: nil)
         }
 
         Task {
@@ -67,7 +67,7 @@ public final class PliwCollageUpdateManager: ObservableObject {
                 let (data, response) = try await URLSession.shared.data(for: req)
                 guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                     if manual {
-                        setStatus("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัปเดตได้", autoHideAfter: 4)
+                        setStatus(L10n.t("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัปเดตได้", "Unable to reach update server"), autoHideAfter: 4)
                     }
                     return
                 }
@@ -79,12 +79,12 @@ public final class PliwCollageUpdateManager: ObservableObject {
                 } else {
                     availableUpdate = nil
                     if manual {
-                        setStatus("Pliw Collage v\(currentVersion) เป็นเวอร์ชันล่าสุดแล้ว", autoHideAfter: 3.5)
+                        setStatus(L10n.t("Pliw Collage v\(currentVersion) เป็นเวอร์ชันล่าสุดแล้ว", "Pliw Collage v\(currentVersion) is up to date"), autoHideAfter: 3.5)
                     }
                 }
             } catch {
                 if manual {
-                    setStatus("ตรวจสอบอัปเดตไม่สำเร็จ", autoHideAfter: 4)
+                    setStatus(L10n.t("ตรวจสอบอัปเดตไม่สำเร็จ", "Update check failed"), autoHideAfter: 4)
                 }
             }
         }
@@ -105,7 +105,7 @@ public final class PliwCollageUpdateManager: ObservableObject {
         }
 
         isUpdating = true
-        setStatus("กำลังดาวน์โหลด Pliw Collage v\(meta.latestVersion)...", autoHideAfter: nil)
+        setStatus(L10n.t("กำลังดาวน์โหลด Pliw Collage v\(meta.latestVersion)...", "Downloading Pliw Collage v\(meta.latestVersion)..."), autoHideAfter: nil)
 
         Task {
             do {
@@ -114,7 +114,7 @@ public final class PliwCollageUpdateManager: ObservableObject {
                     throw URLError(.badServerResponse)
                 }
 
-                setStatus("กำลังติดตั้งและเปิดแอปใหม่...", autoHideAfter: nil)
+                setStatus(L10n.t("กำลังติดตั้งและเปิดแอปใหม่...", "Installing and relaunching..."), autoHideAfter: nil)
 
                 let staging = FileManager.default.temporaryDirectory
                     .appendingPathComponent("PliwCollageUpdate-\(UUID().uuidString)")
@@ -139,11 +139,24 @@ public final class PliwCollageUpdateManager: ObservableObject {
 
                 let script = """
                 #!/bin/bash
+                set -e
                 while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done
-                rm -rf "/Applications/pliw-cut.app" "/Applications/Pliw Cut.app" "\(targetApp)"
-                mv "\(extractedApp.path)" "\(targetApp)"
-                xattr -cr "\(targetApp)" 2>/dev/null || true
-                open "\(targetApp)"
+                rm -rf "/Applications/pliw-cut.app" "/Applications/Pliw Cut.app"
+                DST="\(targetApp)"
+                BAK="\(staging.path)/Pliw Collage.app.bak"
+                if [ -d "$DST" ]; then
+                  mv "$DST" "$BAK"
+                fi
+                if ! /usr/bin/ditto "\(extractedApp.path)" "$DST"; then
+                  if [ -d "$BAK" ]; then
+                    rm -rf "$DST"
+                    mv "$BAK" "$DST"
+                  fi
+                  rm -rf "\(staging.path)"
+                  exit 1
+                fi
+                /usr/bin/xattr -d -r com.apple.quarantine "$DST" 2>/dev/null || true
+                /usr/bin/open "$DST"
                 rm -rf "\(staging.path)"
                 """
 
@@ -159,7 +172,7 @@ public final class PliwCollageUpdateManager: ObservableObject {
                 NSApp.terminate(nil)
             } catch {
                 self.isUpdating = false
-                self.setStatus("อัปเดตไม่สำเร็จ — กำลังเปิดหน้าดาวน์โหลด", autoHideAfter: 4)
+                self.setStatus(L10n.t("อัปเดตไม่สำเร็จ — กำลังเปิดหน้าดาวน์โหลด", "Update failed — opening download page"), autoHideAfter: 4)
                 if let fallback = URL(string: meta.downloadUrl) {
                     NSWorkspace.shared.open(fallback)
                 }

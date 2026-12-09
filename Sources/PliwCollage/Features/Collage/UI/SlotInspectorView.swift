@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct SlotInspectorView: View {
     @ObservedObject var project: CollageProject
+    @ObservedObject private var l10n = L10n.shared
 
     public init(project: CollageProject) {
         self.project = project
@@ -19,7 +20,7 @@ public struct SlotInspectorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack {
-                    Label("ช่องที่ \(slotIndex + 1)", systemImage: "film")
+                    Label(l10n.t("ช่องที่ \(slotIndex + 1)", "Slot \(slotIndex + 1)"), systemImage: "film")
                         .font(.headline)
                     Spacer()
                     if slot.hasVideo {
@@ -29,7 +30,7 @@ public struct SlotInspectorView: View {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.borderless)
-                        .help("ลบวิดีโอในช่องนี้")
+                        .help(l10n.t("ลบวิดีโอในช่องนี้", "Remove video from this slot"))
                     }
                 }
 
@@ -54,7 +55,7 @@ public struct SlotInspectorView: View {
                     Button {
                         project.openFilePicker(for: slotIndex)
                     } label: {
-                        Label("เปลี่ยนไฟล์วิดีโอ", systemImage: "folder")
+                        Label(l10n.t("เปลี่ยนไฟล์วิดีโอ", "Replace Video"), systemImage: "folder")
                             .frame(maxWidth: .infinity)
                     }
                     .controlSize(.regular)
@@ -64,7 +65,7 @@ public struct SlotInspectorView: View {
                     // Trim Controls
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("ตัดช่วงเวลา (Trim)", systemImage: "scissors")
+                            Label(l10n.t("ตัดช่วงเวลา (Trim)", "Trim"), systemImage: "scissors")
                                 .font(.subheadline.bold())
                             Spacer()
                             Text(CollageProject.formatTime(slot.trimmedDuration))
@@ -74,7 +75,7 @@ public struct SlotInspectorView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("เริ่ม")
+                                Text(l10n.t("เริ่ม", "Start"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -97,7 +98,7 @@ public struct SlotInspectorView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("จบ")
+                                Text(l10n.t("จบ", "End"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -124,10 +125,10 @@ public struct SlotInspectorView: View {
                     // Framing Controls
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("จัดเฟรมภาพ", systemImage: "crop")
+                            Label(l10n.t("จัดเฟรมภาพ", "Framing"), systemImage: "crop")
                                 .font(.subheadline.bold())
                             Spacer()
-                            Button("รีเซ็ต") {
+                            Button(l10n.t("รีเซ็ต", "Reset")) {
                                 project.slots[slotIndex].resetFraming()
                             }
                             .buttonStyle(.borderless)
@@ -136,7 +137,7 @@ public struct SlotInspectorView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("ซูม (Zoom)")
+                                Text(l10n.t("ซูม (Zoom)", "Zoom"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -154,7 +155,7 @@ public struct SlotInspectorView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("เลื่อนซ้าย-ขวา")
+                                Text(l10n.t("เลื่อนซ้าย-ขวา", "Pan X"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -172,7 +173,7 @@ public struct SlotInspectorView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text("เลื่อนบน-ล่าง")
+                                Text(l10n.t("เลื่อนบน-ล่าง", "Pan Y"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -188,7 +189,7 @@ public struct SlotInspectorView: View {
                             )
                         }
 
-                        Text("ทิป: ลากนิ้ว/เมาส์บนคลิปในหน้าจอพรีวิวเพื่อขยับตำแหน่งได้ทันที")
+                        Text(l10n.t("ทิป: ลากนิ้ว/เมาส์บนคลิปในหน้าจอพรีวิวเพื่อขยับตำแหน่งได้ทันที", "Tip: Drag directly on the clip in the preview to reposition."))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -197,7 +198,7 @@ public struct SlotInspectorView: View {
 
                     // Audio Controls
                     VStack(alignment: .leading, spacing: 10) {
-                        Label("เสียงของคลิปนี้", systemImage: "speaker.wave.2")
+                        Label(l10n.t("เสียงของคลิปนี้", "Clip Audio"), systemImage: "speaker.wave.2")
                             .font(.subheadline.bold())
 
                         Toggle(isOn: Binding(
@@ -207,14 +208,14 @@ public struct SlotInspectorView: View {
                                 project.syncAudioSettings(for: slotIndex)
                             }
                         )) {
-                            Text(slot.isMuted ? "ปิดเสียงอยู่" : "เปิดเสียง")
+                            Text(slot.isMuted ? l10n.t("ปิดเสียงอยู่", "Muted") : l10n.t("เปิดเสียง", "Audio On"))
                                 .font(.caption)
                         }
 
                         if !slot.isMuted {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
-                                    Text("ระดับเสียง")
+                                    Text(l10n.t("ระดับเสียง", "Volume"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Spacer()
@@ -239,13 +240,13 @@ public struct SlotInspectorView: View {
                         Image(systemName: "video.badge.plus")
                             .font(.system(size: 36))
                             .foregroundStyle(.secondary)
-                        Text("ยังไม่มีวิดีโอในช่องนี้")
+                        Text(l10n.t("ยังไม่มีวิดีโอในช่องนี้", "No video in this slot"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Button {
                             project.openFilePicker(for: slotIndex)
                         } label: {
-                            Label("เลือกไฟล์วิดีโอ...", systemImage: "plus")
+                            Label(l10n.t("เลือกไฟล์วิดีโอ...", "Choose Video..."), systemImage: "plus")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)

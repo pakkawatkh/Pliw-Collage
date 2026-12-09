@@ -2,11 +2,20 @@ import SwiftUI
 
 public struct SidebarControlsView: View {
     @ObservedObject var project: CollageProject
+    @ObservedObject private var l10n = L10n.shared
     @State private var layoutTab: LayoutTab = .presets
 
     private enum LayoutTab: String, CaseIterable {
-        case presets = "เทมเพลต"
-        case custom = "กำหนดช่องเอง"
+        case presets
+        case custom
+
+        @MainActor
+        var title: String {
+            switch self {
+            case .presets: return L10n.t("เทมเพลต", "Templates")
+            case .custom: return L10n.t("กำหนดช่องเอง", "Custom Grid")
+            }
+        }
     }
 
     private let columns = [
@@ -30,10 +39,10 @@ public struct SidebarControlsView: View {
                 // Layout Templates / Custom Slot Count
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Label("เลย์เอาต์ & ช่อง", systemImage: "square.grid.2x2")
+                        Label(l10n.t("เลย์เอาต์ & ช่อง", "Layout & Slots"), systemImage: "square.grid.2x2")
                             .font(.headline)
                         Spacer()
-                        Text("\(project.layout.slotCount) ช่อง")
+                        Text(l10n.t("\(project.layout.slotCount) ช่อง", "\(project.layout.slotCount) slots"))
                             .font(.caption2.monospacedDigit().weight(.semibold))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -43,7 +52,7 @@ public struct SidebarControlsView: View {
 
                     Picker("", selection: $layoutTab) {
                         ForEach(LayoutTab.allCases, id: \.self) { tab in
-                            Text(tab.rawValue).tag(tab)
+                            Text(tab.title).tag(tab)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -74,12 +83,12 @@ public struct SidebarControlsView: View {
 
                 // Canvas Styling
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("ขอบและพื้นหลัง", systemImage: "slider.horizontal.3")
+                    Label(l10n.t("ขอบและพื้นหลัง", "Borders & Background"), systemImage: "slider.horizontal.3")
                         .font(.headline)
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("ระยะห่างช่อง")
+                            Text(l10n.t("ระยะห่างช่อง", "Slot Spacing"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -91,7 +100,7 @@ public struct SidebarControlsView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("ขอบรอบนอก")
+                            Text(l10n.t("ขอบรอบนอก", "Outer Padding"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -103,7 +112,7 @@ public struct SidebarControlsView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("มุมโค้ง")
+                            Text(l10n.t("มุมโค้ง", "Corner Radius"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -114,7 +123,7 @@ public struct SidebarControlsView: View {
                     }
 
                     HStack {
-                        Text("สีพื้นหลัง")
+                        Text(l10n.t("สีพื้นหลัง", "Background Color"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -132,7 +141,7 @@ public struct SidebarControlsView: View {
 
                 // Duration Mode
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("ความยาววิดีโอ", systemImage: "clock")
+                    Label(l10n.t("ความยาววิดีโอ", "Video Duration"), systemImage: "clock")
                         .font(.headline)
 
                     Picker("", selection: $project.durationMode) {
@@ -160,7 +169,7 @@ public struct SidebarControlsView: View {
     private var customSizeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("ขนาด & อัตราส่วนเอง", systemImage: "aspectratio")
+                Label(l10n.t("ขนาด & อัตราส่วนเอง", "Custom Size & Ratio"), systemImage: "aspectratio")
                     .font(.headline)
                 Spacer()
                 Button {
@@ -171,12 +180,12 @@ public struct SidebarControlsView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
-                .help("สลับกว้าง ↔ สูง (แนวตั้ง/แนวนอน)")
+                .help(l10n.t("สลับกว้าง ↔ สูง (แนวตั้ง/แนวนอน)", "Swap Width ↔ Height"))
             }
 
             // Free Aspect Ratio W : H
             VStack(alignment: .leading, spacing: 6) {
-                Text("อัตราส่วน (กว้าง : สูง)")
+                Text(l10n.t("อัตราส่วน (กว้าง : สูง)", "Aspect Ratio (W : H)"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 6) {
@@ -217,7 +226,7 @@ public struct SidebarControlsView: View {
 
             // Free Pixel Size Width × Height
             VStack(alignment: .leading, spacing: 6) {
-                Text("ขนาดพิกเซลส่งออก (px)")
+                Text(l10n.t("ขนาดพิกเซลส่งออก (px)", "Export Resolution (px)"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 6) {
@@ -239,7 +248,7 @@ public struct SidebarControlsView: View {
                     .multilineTextAlignment(.center)
                 }
 
-                Text("ส่งออกจริง: \(Int(project.renderSize.width)) × \(Int(project.renderSize.height)) px")
+                Text("\(l10n.t("ส่งออกจริง", "Output")): \(Int(project.renderSize.width)) × \(Int(project.renderSize.height)) px")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -250,7 +259,7 @@ public struct SidebarControlsView: View {
         VStack(alignment: .leading, spacing: 12) {
             // Rows stepper
             HStack {
-                Text("จำนวนแถว (Rows)")
+                Text(l10n.t("จำนวนแถว (Rows)", "Rows"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -269,7 +278,7 @@ public struct SidebarControlsView: View {
 
             // Columns stepper
             HStack {
-                Text("จำนวนคอลัมน์ (Cols)")
+                Text(l10n.t("จำนวนคอลัมน์ (Cols)", "Columns"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -288,11 +297,11 @@ public struct SidebarControlsView: View {
 
             // Quick custom grid presets
             VStack(alignment: .leading, spacing: 6) {
-                Text("ตารางด่วน")
+                Text(l10n.t("ตารางด่วน", "Quick Grids"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    ForEach([(1, 1, "1 ช่อง"), (3, 2, "6 ช่อง"), (2, 3, "2×3"), (3, 3, "9 ช่อง"), (4, 2, "8 ช่อง"), (4, 3, "12 ช่อง")], id: \.2) { item in
+                    ForEach([(1, 1, l10n.t("1 ช่อง", "1 Slot")), (3, 2, l10n.t("6 ช่อง", "6 Slots")), (2, 3, "2×3"), (3, 3, l10n.t("9 ช่อง", "9 Slots")), (4, 2, l10n.t("8 ช่อง", "8 Slots")), (4, 3, l10n.t("12 ช่อง", "12 Slots"))], id: \.2) { item in
                         let active = project.layout == .customGrid(rows: item.0, columns: item.1)
                         Button(item.2) {
                             project.applyCustomGrid(rows: item.0, columns: item.1)

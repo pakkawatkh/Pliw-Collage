@@ -4,6 +4,7 @@ import SwiftUI
 public struct ContentView: View {
     @ObservedObject var project: CollageProject
     @ObservedObject private var updater = PliwCollageUpdateManager.shared
+    @ObservedObject private var l10n = L10n.shared
 
     public init(project: CollageProject) {
         self.project = project
@@ -33,29 +34,29 @@ public struct ContentView: View {
         .sheet(isPresented: $project.isExporting) {
             ExportProgressSheet(project: project)
         }
-        .alert("ส่งออกวิดีโอเสร็จแล้ว!", isPresented: Binding(
+        .alert(l10n.t("ส่งออกวิดีโอเสร็จแล้ว!", "Video Export Complete!"), isPresented: Binding(
             get: { project.exportedURL != nil },
             set: { if !$0 { project.exportedURL = nil } }
         )) {
-            Button("เปิดดูใน Finder") {
+            Button(l10n.t("เปิดดูใน Finder", "Show in Finder")) {
                 if let url = project.exportedURL {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 }
                 project.exportedURL = nil
             }
-            Button("ตกลง", role: .cancel) {
+            Button(l10n.t("ตกลง", "OK"), role: .cancel) {
                 project.exportedURL = nil
             }
         } message: {
             if let url = project.exportedURL {
-                Text("บันทึกไฟล์ที่ \(url.lastPathComponent) เรียบร้อยแล้ว พร้อมอัปโหลดลง TikTok / IG ได้เลย")
+                Text(l10n.t("บันทึกไฟล์ที่ \(url.lastPathComponent) เรียบร้อยแล้ว พร้อมอัปโหลดลง TikTok / IG ได้เลย", "Saved \(url.lastPathComponent) — ready to share on TikTok / IG."))
             }
         }
-        .alert("เกิดข้อผิดพลาด", isPresented: Binding(
+        .alert(l10n.t("เกิดข้อผิดพลาด", "Error"), isPresented: Binding(
             get: { project.exportErrorMessage != nil },
             set: { if !$0 { project.exportErrorMessage = nil } }
         )) {
-            Button("ตกลง", role: .cancel) {
+            Button(l10n.t("ตกลง", "OK"), role: .cancel) {
                 project.exportErrorMessage = nil
             }
         } message: {
@@ -69,7 +70,7 @@ public struct ContentView: View {
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
-                Text("มีเวอร์ชันใหม่พร้อมอัปเดต: Pliw Collage v\(update.latestVersion)")
+                Text(l10n.t("มีเวอร์ชันใหม่พร้อมอัปเดต: Pliw Collage v\(update.latestVersion)", "Update Available: Pliw Collage v\(update.latestVersion)"))
                     .font(.subheadline.weight(.semibold))
                 if let notes = update.releaseNotes, !notes.isEmpty {
                     Text(notes)
@@ -82,7 +83,7 @@ public struct ContentView: View {
             Button {
                 updater.installAvailableUpdate()
             } label: {
-                Text(updater.isUpdating ? "กำลังอัปเดต..." : "อัปเดตเลย")
+                Text(updater.isUpdating ? l10n.t("กำลังอัปเดต...", "Updating...") : l10n.t("อัปเดตเลย", "Update Now"))
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.borderedProminent)
@@ -155,13 +156,25 @@ public struct ContentView: View {
             }
 
             Button {
+                l10n.language = (l10n.language == .th) ? .en : .th
+            } label: {
+                Text(l10n.language.shortLabel)
+                    .font(.caption.monospaced().weight(.semibold))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.secondary.opacity(0.14), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .help(l10n.t("สลับภาษา (ไทย/EN)", "Switch Language (EN/TH)"))
+
+            Button {
                 updater.checkForUpdates(manual: true)
             } label: {
                 Image(systemName: "arrow.triangle.2.circlepath")
                     .font(.subheadline)
             }
             .buttonStyle(.borderless)
-            .help("ตรวจสอบอัปเดต (Check for Updates)")
+            .help(l10n.t("ตรวจสอบอัปเดต", "Check for Updates"))
             .disabled(updater.isChecking || updater.isUpdating)
 
             Button {
@@ -232,6 +245,7 @@ public struct ContentView: View {
 
 private struct ExportProgressSheet: View {
     @ObservedObject var project: CollageProject
+    @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
         VStack(spacing: 18) {
@@ -239,7 +253,7 @@ private struct ExportProgressSheet: View {
                 .font(.system(size: 36))
                 .foregroundStyle(Color.accentColor)
 
-            Text("กำลังส่งออกวิดีโอคอลลาจ...")
+            Text(l10n.t("กำลังส่งออกวิดีโอคอลลาจ...", "Exporting collage video..."))
                 .font(.headline)
 
             ProgressView(value: project.exportProgress, total: 1.0)
@@ -250,7 +264,7 @@ private struct ExportProgressSheet: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
 
-            Button("ยกเลิก", role: .cancel) {
+            Button(l10n.t("ยกเลิก", "Cancel"), role: .cancel) {
                 project.cancelExport()
             }
             .controlSize(.regular)
